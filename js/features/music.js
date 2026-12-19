@@ -1,6 +1,7 @@
 
 import { songs } from "../data/songs.js";
 import { readStorage, writeStorage } from "../utils/storage.js";
+import { initMusicVisualizer } from "./music-visualizer.js";
 
 /** ForYou music player with sequential playback, seeking, and playlist controls. */
 export function initMusicPlayer() {
@@ -47,6 +48,7 @@ export function initMusicPlayer() {
 
   audio.loop = false;
   audio.preload = "metadata";
+  const visualizer = initMusicVisualizer(audio);
 
   const formatTime = (seconds) => {
     if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -98,7 +100,8 @@ export function initMusicPlayer() {
     const request = ++playRequest;
 
     try {
-      await audio.play();
+  await visualizer.resume();
+  await audio.play();
 
       // Ignore outdated play requests if the track changed meanwhile.
       if (disposed || request !== playRequest) return;
@@ -319,6 +322,7 @@ export function initMusicPlayer() {
     disposed = true;
     playRequest++;
     audio.pause();
+    visualizer.destroy();
 
     openButton.removeEventListener("click", onOpen);
     toggleButton.removeEventListener("click", onToggle);
